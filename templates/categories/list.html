@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <h1>Categories</h1>
+    <p class="muted">Group your money the way you think about it.</p>
+  </div>
+  <div class="row-gap">
+    <a class="btn btn--secondary" href="{{ url_for('categories.tailor') }}">{{ icon("sparkle", 18) }} Tailor</a>
+    <a class="btn btn--primary" href="{{ url_for('categories.new') }}">{{ icon("plus", 18) }} New</a>
+  </div>
+</header>
+
+{% set labels = {"fixed": "Fixed", "essential": "Essential", "flexible": "Flexible"} %}
+<div class="grid-2">
+  <section class="card card--flush">
+    <h2 class="card__title card__title--pad">Spending</h2>
+    <ul class="cat-list">
+      {% for c in categories if c.kind == "expense" %}
+      <li>
+        <a class="cat-row" href="{{ url_for('categories.edit', category_id=c.id) }}">
+          <span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span>
+          <span class="cat-row__text">
+            <span>{{ c.name }}</span>
+            <span class="small muted">{{ counts[c.id] }} transaction{{ "" if counts[c.id] == 1 else "s" }}{% if c.floor_paisa %} · at least {{ c.floor_paisa|rs }}/month{% endif %}</span>
+          </span>
+          <span class="pill pill--{{ c.spending_type }}">{{ labels[c.spending_type] }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card card--flush">
+    <div class="card__head card__title--pad">
+      <h2 class="card__title">Income</h2>
+      <a class="link" href="{{ url_for('categories.new', kind='income') }}">Add income source</a>
+    </div>
+    <ul class="cat-list">
+      {% for c in categories if c.kind == "income" %}
+      <li>
+        <a class="cat-row {% if c.parent_id %}cat-row--child{% endif %}" href="{{ url_for('categories.edit', category_id=c.id) }}">
+          <span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span>
+          <span class="cat-row__text">
+            <span>{{ c.display_name }}</span>
+            <span class="small muted">{{ counts[c.id] }} transaction{{ "" if counts[c.id] == 1 else "s" }}</span>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

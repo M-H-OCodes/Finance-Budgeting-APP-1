@@ -1,0 +1,13 @@
+{# One transaction row. Expects `t` (a Transaction with category fields). #}
+<li>
+  <a class="txn" href="{{ url_for('transactions.edit', txn_id=t.id) }}">
+    <span class="cat-dot" style="--cat: {{ t.category_colour }}" aria-hidden="true">{{ icons.get(t.category_icon, "📦") }}</span>
+    <span class="txn__text">
+      <span class="txn__desc">{{ t.description }}</span>
+      <span class="txn__meta">{{ t.category_name }} · {{ t.txn_date|dmy }}</span>
+    </span>
+    <span class="txn__amount num {% if t.is_income %}text-income{% endif %}">
+      {% if t.is_income %}+{% else %}−{% endif %}{{ t.amount_paisa|rs }}
+    </span>
+  </a>
+</li>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth__brand">
+    <img src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="56" height="56">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to see where your money is going.</p>
+  </div>
+  <form class="card auth__card" method="post" novalidate data-validate>
+    {{ csrf() }}
+    {% if error %}<div class="banner banner--critical banner--compact" role="alert">{{ error }}</div>{% endif %}
+    <div class="field">
+      <label for="f-username">Username</label>
+      <input id="f-username" name="username" value="{{ username }}" autocomplete="username"
+             autocapitalize="none" required>
+    </div>
+    <div class="field">
+      <label for="f-password">Password</label>
+      <input id="f-password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Log in</button>
+    <p class="auth__switch">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </form>
+  <p class="auth__install"><a href="{{ url_for('pwa.install_help') }}">How to install Kifaro on your phone or laptop</a></p>
+</section>
+{% endblock %}

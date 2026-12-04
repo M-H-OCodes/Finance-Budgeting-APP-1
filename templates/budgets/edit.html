@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Edit budget{% endblock %}
+{% block content %}
+{# Starting values: what was just typed, else the saved budget, else a suggestion. #}
+{% if values %}
+  {% set v_total, v_target = values.get("total_limit", ""), values.get("savings_target", "") %}
+{% elif budget %}
+  {% set v_total, v_target = budget.total_limit_paisa|money_input, budget.savings_target_paisa|money_input %}
+{% else %}
+  {% set v_total = suggested_total|money_input if suggested_total else "" %}
+  {% set v_target = current_user.savings_target_paisa|money_input if current_user.savings_target_paisa else "" %}
+{% endif %}
+
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('budgets.index', month=month.key) }}">{{ icon("left", 18) }} Budget</a>
+  {% if request.args.get("first") %}<p class="eyebrow">Step 3 of 4</p>{% endif %}
+  <h1>{{ "Edit" if budget else "Set up" }} budget · {{ month.label }}</h1>
+  {% if not budget %}<p class="muted">We've suggested a total of your income ({{ current_user.monthly_income_paisa|rs }}) minus your savings target. Change anything you like.</p>{% endif %}
+</header>
+
+{% if previous and not budget %}
+<form method="post" action="{{ url_for('budgets.copy_previous', month=month.key) }}" class="card card--row">
+  {{ csrf() }}
+  <span>{{ icon("copy") }} Reuse your <strong>{{ previous.month.label }}</strong> budget?</span>
+  <button class="btn btn--secondary btn--small" type="submit">Copy it</button>
+</form>
+{% endif %}
+
+<form method="post" class="stack" novalidate data-validate data-budget-form>
+  {{ csrf() }}
+  {% if over_warning %}
+  <div class="banner banner--warning" role="alert">
+    {{ icon("warning") }}
+    <div class="banner__body">
+      <strong>Your category limits add up to more than your total</strong>
+      <span>That means you could stay inside every category and still overspend overall. Lower some limits, or save anyway.</span>
+    </div>
+  </div>
+  <input type="hidden" name="confirm_over" value="1">
+  {% endif %}
+
+  <section class="card stack">
+    <h2 class="card__title">Monthly totals</h2>
+    <div class="grid-2 grid-2--tight">
+      {{ money_field("total_limit", "Total spending limit", errors, v_total,
+                     hint="The most you want to spend this month.") }}
+      {{ money_field("savings_target", "Savings target", errors, v_target, required=False,
+                     hint="How much you want left at the end of the month.") }}
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="card__head">
+      <h2 class="card__title">Category limits</h2>
+      <span class="small muted">Leave blank for no limit</span>
+    </div>
+    <p class="allocation" data-allocation role="status" aria-live="polite"></p>
+    <div class="limit-list">
+      {% for c in expenses %}
+      {% set key = "limit_" ~ c.id %}
+      {% if values %}{% set v = values.get(key, "") %}
+      {% elif budget and budget.limit_for(c.id) is not none %}{% set v = budget.limit_for(c.id)|money_input %}
+      {% elif not budget and c.spending_type == "fixed" and c.floor_paisa %}{% set v = c.floor_paisa|money_input %}
+      {% else %}{% set v = "" %}{% endif %}
+      <div class="limit-row{% if errors.get(key) %} field--error{% endif %}">
+        <label for="f-{{ key }}" class="limit-row__label">
+          <span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span>
+          <span>{{ c.name }}<span class="small muted block">{{ c.spending_type|capitalize }}</span></span>
+        </label>
+        <div class="money-input">
+          <span class="money-input__prefix" aria-hidden="true">Rs</span>
+          <input id="f-{{ key }}" name="{{ key }}" inputmode="decimal" value="{{ v }}" placeholder="No limit"
+                 autocomplete="off" data-rule="amount-optional" data-limit
+                 aria-describedby="e-{{ key }}" {% if errors.get(key) %}aria-invalid="true"{% endif %}>
+        </div>
+        <p class="field__error" id="e-{{ key }}" role="alert">{{ errors.get(key, "") }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn {% if over_warning %}btn--warning{% else %}btn--primary{% endif %}" type="submit">
+      {{ "Save anyway" if over_warning else "Save budget" }}</button>
+    <a class="btn btn--ghost" href="{{ url_for('budgets.index', month=month.key) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/budget-form.js', v=asset_version) }}"></script>
+{% endblock %}

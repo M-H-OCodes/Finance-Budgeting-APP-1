@@ -1,0 +1,9 @@
+instance/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+docs/code_appendix.html
+.coverage
+htmlcov/
+server.log

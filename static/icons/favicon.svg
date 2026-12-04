@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Kifaro">
+  <rect width="100" height="100" rx="24" fill="#0F766E"/>
+  <circle cx="50" cy="50" r="30" fill="none" stroke="#5EEAD4" stroke-width="5" opacity="0.55"/>
+  <path d="M50 74V56" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M50 52c0-13 9-22 23-22 0 14-9 22-23 22z" fill="#fff"/>
+  <path d="M50 60c0-10-7-17-19-17 0 11 7 17 19 17z" fill="#99F6E4"/>
+</svg>

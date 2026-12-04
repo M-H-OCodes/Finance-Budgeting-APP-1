@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div><h1>Account</h1>
+  <p class="muted">Signed in as <strong>{{ current_user.username }}</strong></p></div>
+  <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
+    <button class="btn btn--ghost btn--small" type="submit">{{ icon("logout", 16) }} Log out</button></form>
+</header>
+
+<div class="grid-2">
+  <form class="card stack" method="post" novalidate data-validate>
+    {{ csrf() }}
+    <h2 class="card__title">Your money</h2>
+    {{ money_field("monthly_income", "Monthly stipend or income", errors,
+                   form.get("monthly_income") if form else current_user.monthly_income_paisa|money_input) }}
+    {{ money_field("savings_target", "Monthly savings target", errors,
+                   form.get("savings_target") if form else current_user.savings_target_paisa|money_input,
+                   required=False, hint="Used to suggest a budget each month.") }}
+    <fieldset class="field">
+      <legend>Appearance</legend>
+      <div class="segmented">
+        {% set chosen = form.get("theme") if form else current_user.theme %}
+        {% for t in themes %}
+        <label><input type="radio" name="theme" value="{{ t }}" {% if t == chosen %}checked{% endif %}>
+          <span>{{ {"system": "Automatic", "light": "Light", "dark": "Dark"}[t] }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn btn--primary" type="submit">Save settings</button>
+  </form>
+
+  <div class="stack">
+    <section class="card stack">
+      <h2 class="card__title">Notifications</h2>
+      <p class="muted">Get a phone or desktop notification when a category reaches 75% or goes over budget.</p>
+      <p class="muted small" data-notify-status></p>
+      <button class="btn btn--secondary" type="button" data-notify-enable>{{ icon("bell", 18) }} Turn on notifications</button>
+    </section>
+    <section class="card stack">
+      <h2 class="card__title">Install Kifaro</h2>
+      <p class="muted">Use Kifaro like a normal app, with its own icon and window.</p>
+      <button class="btn btn--secondary" type="button" data-install hidden>{{ icon("download", 18) }} Install app</button>
+      <a class="btn btn--ghost" href="{{ url_for('pwa.install_help') }}">Install instructions for every device</a>
+    </section>
+    <nav class="card card--flush hub" aria-label="More">
+      <a href="{{ url_for('goals.index') }}">{{ icon("target") }}<span>Savings goal</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('recurring.index') }}">{{ icon("repeat") }}<span>Recurring payments</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('history.index') }}">{{ icon("calendar") }}<span>History and month comparison</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('categories.index') }}">{{ icon("tag") }}<span>Categories</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('transactions.search') }}">{{ icon("search") }}<span>Search transactions</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('reports.index') }}">{{ icon("download") }}<span>Export and backup</span>{{ icon("right", 18) }}</a>
+      <a href="{{ url_for('alerts.index') }}">{{ icon("bell") }}<span>Alerts</span>{{ icon("right", 18) }}</a>
+    </nav>
+    <section class="card stack">
+      <h2 class="card__title">Tailor your categories</h2>
+      <p class="muted">Tell Kifaro which costs are fixed, essential or flexible.</p>
+      <a class="btn btn--ghost" href="{{ url_for('categories.tailor') }}">{{ icon("sparkle", 18) }} Answer the questions</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon, status_badge %}
+{% from "partials/charts.html" import burn as burn_chart, ring %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<header class="page-head">
+  <p class="eyebrow">{{ month.label }}</p>
+  <h1>Hi {{ current_user.username }}</h1>
+</header>
+
+{% for a in warnings %}
+<div class="banner banner--warning" role="status">
+  {{ icon("warning") }}
+  <div class="banner__body"><strong>{{ a.title() }}</strong><span>{{ a.message() }}</span></div>
+  <form method="post" action="{{ url_for('alerts.mark_read', alert_id=a.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button class="btn btn--small btn--ghost" type="submit">Dismiss</button>
+  </form>
+</div>
+{% endfor %}
+
+{# ---------- SC10 tiles ---------- #}
+<section class="tiles tiles--5" aria-label="This month">
+  <div class="tile">
+    <p class="tile__label">Spent</p>
+    <p class="tile__value num">{{ totals.expense|rs }}</p>
+  </div>
+  <div class="tile">
+    <p class="tile__label">Income</p>
+    <p class="tile__value num">{{ totals.income|rs }}</p>
+  </div>
+  <div class="tile {% if overall %}tile--{{ overall.status }}{% endif %}">
+    <p class="tile__label">Budget left</p>
+    {% if overall %}
+      <p class="tile__value num">{{ overall.remaining_paisa|rs }}</p>
+      <p class="tile__sub">of {{ overall.total_limit_paisa|rs }}</p>
+    {% else %}
+      <p class="tile__value tile__value--muted">Not set</p>
+      <a class="tile__sub" href="{{ url_for('budgets.edit') }}">Set a budget</a>
+    {% endif %}
+  </div>
+  <a class="tile tile--link {% if forecast.predicted_savings < target %}tile--warning{% endif %}" href="{{ url_for('forecast.index') }}">
+    <p class="tile__label">Predicted savings</p>
+    <p class="tile__value num">{{ forecast.predicted_savings|rs }}</p>
+    <p class="tile__sub">{% if forecast.enough_data %}{{ forecast.low_savings|rs }} to {{ forecast.high_savings|rs }}{% else %}early estimate{% endif %}</p>
+  </a>
+  <div class="tile">
+    <p class="tile__label">Days left</p>
+    <p class="tile__value num">{{ days_left }}</p>
+    <p class="tile__sub">in {{ month.label.split(" ")[0] }}</p>
+  </div>
+</section>
+
+{# ---------- Forecast vs target + first suggestion ---------- #}
+<section class="card card--row forecast-strip forecast-strip--{{ 'ok' if forecast.predicted_savings >= target else 'warning' }}">
+  <div class="forecast-strip__text">
+    {% if forecast.predicted_savings >= target %}
+      {{ icon("ok") }}
+      <p><strong>On track to save {{ forecast.predicted_savings|rs }}</strong>{% if target %} (target {{ target|rs }}){% endif %}.</p>
+    {% else %}
+      {{ icon("warning") }}
+      <p><strong>Heading for {{ forecast.predicted_savings|rs }}: {{ (target - forecast.predicted_savings)|rs }} short</strong> of your {{ target|rs }} target.
+      {% if plan.suggestions %}<span class="muted">{{ plan.suggestions[0].message }}</span>{% endif %}</p>
+    {% endif %}
+  </div>
+  <a class="btn btn--secondary btn--small" href="{{ url_for('forecast.index') }}">{{ icon("trend", 16) }} Forecast</a>
+</section>
+
+{% if insights %}
+<section class="card insights" aria-label="Compared with last month">
+  {% for line in insights %}<p>{{ icon("info", 18) }} {{ line }}</p>{% endfor %}
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Spending vs even pace</h2>
+      <a class="link" href="{{ url_for('analysis.index') }}">All charts</a>
+    </div>
+    {% if burn.actual[0] is not none %}{{ burn_chart(burn) }}{% else %}<p class="muted">The chart appears after your first expense this month.</p>{% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Top 3 categories</h2></div>
+      {% if top %}
+      <ol class="top-list">
+        {% for s in top %}
+        <li><span class="cat-dot" style="--cat: {{ s.colour }}" aria-hidden="true">{{ s.icon }}</span>
+          <span class="top-list__name">{{ s.name }}</span>
+          <span class="num muted small">{{ "%.0f"|format(s.percent) }}%</span>
+          <strong class="num">{{ s.paisa|rs }}</strong></li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="muted">No spending yet this month.</p>{% endif %}
+    </section>
+
+    <a class="card goal-mini" href="{{ url_for('goals.index') }}">
+      {% if goal and progress %}
+        {{ ring(progress.percent, 84) }}
+        <div>
+          <p class="tile__label">{{ goal.name }}</p>
+          <p><strong class="num">{{ progress.saved|rs }}</strong> <span class="muted">of {{ goal.target_paisa|rs }}</span></p>
+          <p class="small muted">{% if progress.projected_completion %}Reached around {{ progress.projected_completion.label }}{% else %}Save a little each month to see a date{% endif %}</p>
+        </div>
+      {% else %}
+        <span class="empty__icon">{{ icon("target", 28) }}</span>
+        <div><p><strong>Set a savings goal</strong></p><p class="small muted">e.g. an emergency fund</p></div>
+      {% endif %}
+    </a>
+
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Latest alerts</h2><a class="link" href="{{ url_for('alerts.index') }}">All</a></div>
+      {% if latest_alerts %}
+      <ul class="mini-alerts">
+        {% for a in latest_alerts %}
+        <li class="mini-alerts__{{ a.level }}">{{ icon({"critical": "critical", "warning": "warning"}.get(a.level, "info"), 18) }}<span>{{ a.title() }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted small">No alerts this month.</p>{% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Budget by category</h2>
+      <a class="link" href="{{ url_for('budgets.index') }}">See all</a>
+    </div>
+    {% if not budget %}
+      <div class="empty">
+        <div class="empty__icon">{{ icon("wallet", 28) }}</div>
+        <p><strong>No budget for {{ month.label }} yet</strong></p>
+        <p class="muted">Set limits so Kifaro can warn you before you overspend.</p>
+        <a class="btn btn--primary" href="{{ url_for('budgets.edit') }}">Set up budget</a>
+      </div>
+    {% elif not lines %}
+      <p class="muted">No spending yet this month. Nice!</p>
+    {% else %}
+      <ul class="budget-lines">{% for line in lines %}{% include "partials/budget_line.html" %}{% endfor %}</ul>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Recent activity</h2>
+      <a class="link" href="{{ url_for('transactions.index') }}">See all</a>
+    </div>
+    {% if recent %}
+      <ul class="txn-list">{% for t in recent %}{% include "partials/txn_row.html" %}{% endfor %}</ul>
+    {% else %}
+      <div class="empty">
+        <div class="empty__icon">{{ icon("list", 28) }}</div>
+        <p><strong>No transactions yet</strong></p>
+        <p class="muted">Add your stipend and your first expense to get started.</p>
+        <a class="btn btn--primary" href="{{ url_for('transactions.new', kind='income') }}">Add income</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart-4.6.2.umd.min.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+{% endblock %}

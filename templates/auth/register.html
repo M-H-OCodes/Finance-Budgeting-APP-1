@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, money_field, csrf %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth__brand">
+    <img src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="56" height="56">
+    <p class="eyebrow">Step 1 of 4</p>
+    <h1>Create your account</h1>
+    <p class="muted">Kifaro is tailored to you, starting with how much you receive each month.</p>
+  </div>
+  <form class="card auth__card" method="post" novalidate data-validate>
+    {{ csrf() }}
+    {{ field("username", "Username", errors, form.get("username", ""),
+             hint="3–30 letters, numbers, _ or .",
+             attrs='autocomplete="username" autocapitalize="none" required data-rule="username"') }}
+    {{ field("password", "Password", errors, type="password",
+             hint="At least 8 characters, with a letter and a number.",
+             attrs='autocomplete="new-password" required data-rule="password"') }}
+    {{ field("confirm", "Confirm password", errors, type="password",
+             attrs='autocomplete="new-password" required data-rule="confirm" data-match="f-password"') }}
+    {{ money_field("monthly_income", "Monthly stipend or income", errors, form.get("monthly_income", ""),
+                   hint="What you receive each month, e.g. 40,000.") }}
+    {{ money_field("savings_target", "Monthly savings target (optional)", errors,
+                   form.get("savings_target", ""), required=False,
+                   hint="How much you want left over each month, e.g. 5,000.") }}
+    <button class="btn btn--primary btn--block" type="submit">Create account</button>
+    <p class="auth__switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </form>
+</section>
+{% endblock %}

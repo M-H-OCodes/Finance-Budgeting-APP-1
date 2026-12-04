@@ -1,0 +1,65 @@
+{# Chart macros. Every chart has: a canvas that Chart.js draws on, the data
+   as JSON (calculated in Python), and the SAME numbers as an accessible
+   table for screen readers and keyboard users (E6). #}
+
+{% macro doughnut(slices, total, id="chart-doughnut") -%}
+<figure class="chart chart--doughnut">
+  <div class="chart__canvas">
+    <canvas id="{{ id }}" data-chart="doughnut" role="img"
+            aria-label="Doughnut chart of spending by category. The table below has the same numbers."></canvas>
+    <div class="chart__centre" aria-hidden="true"><span class="muted small">Spent</span><strong class="num">{{ total|rs }}</strong></div>
+  </div>
+  <script type="application/json" data-for="{{ id }}">{{ {
+    "labels": slices|map(attribute="name")|list,
+    "values": slices|map(attribute="paisa")|list,
+    "colours": slices|map(attribute="colour")|list} |tojson }}</script>
+  <details class="chart__table"><summary>Show as table</summary>
+    <table><thead><tr><th scope="col">Category</th><th scope="col" class="num-col">Spent</th><th scope="col" class="num-col">Share</th></tr></thead>
+      <tbody>{% for s in slices %}<tr><td>{{ s.icon }} {{ s.name }}</td><td class="num-col num">{{ s.paisa|rs }}</td><td class="num-col num">{{ "%.0f"|format(s.percent) }}%</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{% macro bars(bars, id="chart-bars") -%}
+<figure class="chart">
+  <div class="chart__canvas chart__canvas--bars" style="--rows: {{ bars.labels|length }}">
+    <canvas id="{{ id }}" data-chart="bars" role="img"
+            aria-label="Bar chart comparing each category's budget with what was spent. The table below has the same numbers."></canvas>
+  </div>
+  <script type="application/json" data-for="{{ id }}">{{ bars|tojson }}</script>
+  <details class="chart__table"><summary>Show as table</summary>
+    <table><thead><tr><th scope="col">Category</th><th scope="col" class="num-col">Budget</th><th scope="col" class="num-col">Spent</th></tr></thead>
+      <tbody>{% for i in range(bars.labels|length) %}<tr><td>{{ bars.labels[i] }}</td><td class="num-col num">{{ bars.budget[i]|rs }}</td><td class="num-col num">{{ bars.actual[i]|rs }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{% macro burn(burn, id="chart-burn") -%}
+<figure class="chart">
+  <div class="chart__canvas chart__canvas--line">
+    <canvas id="{{ id }}" data-chart="burn" role="img"
+            aria-label="Line chart of total spending so far each day, compared with an even spending line that uses the whole budget by the last day."></canvas>
+  </div>
+  <script type="application/json" data-for="{{ id }}">{{ burn|tojson }}</script>
+  <details class="chart__table"><summary>Show as table</summary>
+    <table><thead><tr><th scope="col">Day</th><th scope="col" class="num-col">Spent so far</th>{% if burn.ideal %}<th scope="col" class="num-col">Even pace</th>{% endif %}</tr></thead>
+      <tbody>{% for i in range(burn.labels|length) %}{% if burn.actual[i] is not none %}<tr><td>{{ burn.labels[i] }}</td><td class="num-col num">{{ burn.actual[i]|rs }}</td>{% if burn.ideal %}<td class="num-col num">{{ burn.ideal[i]|rs }}</td>{% endif %}</tr>{% endif %}{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{# Progress ring for the savings goal (SVG: no library needed).
+   The circle's circumference is 2πr; stroke-dasharray draws that fraction. #}
+{% macro ring(percent, size=132) -%}
+{% set r = 52 %}{% set c = 326.73 %}
+<svg class="ring" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" role="img"
+     aria-label="{{ '%.0f'|format(percent) }}% of the goal saved">
+  <circle cx="60" cy="60" r="{{ r }}" class="ring__track"/>
+  <circle cx="60" cy="60" r="{{ r }}" class="ring__value"
+          stroke-dasharray="{{ c * percent / 100 }} {{ c }}" transform="rotate(-90 60 60)"/>
+  <text x="60" y="66" text-anchor="middle" class="ring__text">{{ "%.0f"|format(percent) }}%</text>
+</svg>
+{%- endmacro %}

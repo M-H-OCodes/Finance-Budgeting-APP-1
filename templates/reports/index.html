@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Export and backup{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Export and backup</h1>
+  <p class="muted">Your data belongs to you. Download it, print it, or keep a backup.</p>
+</header>
+
+{% if restore_errors %}
+<section class="banner banner--critical" role="alert">
+  {{ icon("critical") }}
+  <div class="banner__body">
+    <strong>That backup can't be restored. Nothing was changed.</strong>
+    <ul class="small">{% for e in restore_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% if more %}<span class="small">…and {{ more }} more problem{{ "" if more == 1 else "s" }}.</span>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card stack">
+    <h2 class="card__title">{{ icon("file", 20) }} Monthly report</h2>
+    <p class="muted">A clean summary page: totals, budget, categories and every transaction. Use your browser's <strong>Print → Save as PDF</strong>.</p>
+    <a class="btn btn--secondary" href="{{ url_for('reports.monthly', month=month.key) }}">Open {{ month.label }} report</a>
+  </section>
+  <section class="card stack">
+    <h2 class="card__title">{{ icon("download", 20) }} Spreadsheet (CSV)</h2>
+    <p class="muted">All transactions, ready for Excel or Google Sheets. Expenses are negative, so a SUM gives your net.</p>
+    <a class="btn btn--secondary" href="{{ url_for('reports.csv_export') }}">Download CSV</a>
+  </section>
+  <section class="card stack">
+    <h2 class="card__title">{{ icon("copy", 20) }} Backup</h2>
+    <p class="muted">Everything (categories, transactions, budgets, goal and recurring payments) in one file you can restore later.</p>
+    <a class="btn btn--secondary" href="{{ url_for('reports.backup') }}">Download backup (.json)</a>
+  </section>
+  <section class="card stack">
+    <h2 class="card__title">{{ icon("repeat", 20) }} Restore from backup</h2>
+    <form method="post" action="{{ url_for('reports.restore') }}" enctype="multipart/form-data" class="stack">
+      {{ csrf() }}
+      <div class="field"><label for="f-backup">Backup file</label>
+        <input id="f-backup" name="backup" type="file" accept=".json,application/json" required></div>
+      <label class="choice"><input type="checkbox" name="confirm" value="1" required>
+        <span>I understand this <strong>replaces all my current data</strong> with the backup.</span></label>
+      <button class="btn btn--danger-outline" type="submit">Check and restore</button>
+      <p class="small muted">The whole file is checked first. If anything is wrong, nothing is changed.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

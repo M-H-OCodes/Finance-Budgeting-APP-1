@@ -1,0 +1,26 @@
+{# One category row with a progress bar. Expects `line` (a BudgetLine). #}
+{% from "partials/icons.html" import status_badge %}
+{% set c = line.category %}
+{% set width = 100 if (line.percent is not none and line.percent > 100) else (line.percent or 0) %}
+<li class="budget-line budget-line--{{ line.status }}">
+  <div class="budget-line__top">
+    <span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span>
+    <span class="budget-line__name">{{ c.name }}</span>
+    <span class="budget-line__amount num">{{ line.spent_paisa|rs }}{% if line.limit_paisa is not none %} <span class="muted">/ {{ line.limit_paisa|rs }}</span>{% endif %}</span>
+  </div>
+  {% if line.limit_paisa is not none %}
+  <div class="progress" role="progressbar" aria-label="{{ c.name }} budget used"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ width|round|int }}">
+    <span class="progress__bar" style="width: {{ width }}%"></span>
+    <span class="progress__tick" style="left: 75%" aria-hidden="true"></span>
+  </div>
+  {% endif %}
+  <div class="budget-line__bottom">
+    {{ status_badge(line.status, line.percent) }}
+    {% if line.remaining_paisa is not none %}
+      <span class="small {% if line.remaining_paisa < 0 %}text-danger{% else %}muted{% endif %} num">
+        {% if line.remaining_paisa < 0 %}{{ (-line.remaining_paisa)|rs }} over{% else %}{{ line.remaining_paisa|rs }} left{% endif %}
+      </span>
+    {% endif %}
+  </div>
+</li>

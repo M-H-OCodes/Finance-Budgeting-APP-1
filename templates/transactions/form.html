@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ "Edit" if txn else "Add" }} transaction{% endblock %}
+{% block content %}
+{# Values: what the user just typed (after an error), else the saved
+   transaction (editing), else sensible defaults (adding). #}
+{% if form %}
+  {% set v_amount = form.get("amount", "") %}
+  {% set v_date = form.get("txn_date", "") %}
+  {% set v_desc = form.get("description", "") %}
+  {% set v_cat = form.get("category_id_" ~ kind, "") %}
+{% elif txn %}
+  {% set v_amount = txn.amount_paisa|money_input %}
+  {% set v_date = txn.txn_date.isoformat() %}
+  {% set v_desc = txn.description %}
+  {% set v_cat = txn.category_id|string %}
+  {% set kind = txn.category_kind %}
+{% else %}
+  {% set v_amount, v_date, v_desc, v_cat = "", today.isoformat(), "", "" %}
+{% endif %}
+
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('transactions.index') }}">{{ icon("left", 18) }} Transactions</a>
+  <h1>{{ "Edit transaction" if txn else "Add transaction" }}</h1>
+</header>
+
+<form class="card form-narrow stack" method="post" novalidate data-validate data-txn-form
+      data-impact-url="{{ url_for('api.impact') }}" {% if txn %}data-txn-id="{{ txn.id }}"{% endif %}>
+  {{ csrf() }}
+
+  {% if confirm_needed %}
+  {# Server-side over-budget check: shown even if JavaScript is off. #}
+  <div class="banner banner--critical" role="alert">
+    {{ icon("critical") }}
+    <div class="banner__body">
+      <strong>This takes {{ category.name }} over budget</strong>
+      <span>You'd be {{ (-impact.remaining_after)|rs }} over your limit. That money comes out of your savings.</span>
+    </div>
+  </div>
+  <input type="hidden" name="confirm_over" value="1">
+  {% endif %}
+
+  <fieldset class="field">
+    <legend class="visually-hidden">Type</legend>
+    <div class="segmented segmented--kind">
+      <label><input type="radio" name="kind" value="expense" {% if kind != "income" %}checked{% endif %} {% if txn %}disabled{% endif %}><span>Expense</span></label>
+      <label><input type="radio" name="kind" value="income" {% if kind == "income" %}checked{% endif %} {% if txn %}disabled{% endif %}><span>Income</span></label>
+    </div>
+    {% if txn %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+  </fieldset>
+
+  {{ money_field("amount", "Amount", errors, v_amount, placeholder="0") }}
+
+  {% for k in ("expense", "income") %}
+  <div class="field{% if errors.get('category_id') and k == kind %} field--error{% endif %}" data-kind-panel="{{ k }}" {% if k != kind %}hidden{% endif %}>
+    <label for="f-category-{{ k }}">Category</label>
+    <select id="f-category-{{ k }}" name="category_id_{{ k }}" {% if k != kind %}disabled{% endif %} required
+            aria-describedby="e-category-{{ k }}">
+      <option value="">Choose…</option>
+      {% for c in categories if c.kind == k %}
+      <option value="{{ c.id }}" {% if c.id|string == v_cat %}selected{% endif %}>{{ c.icon_char }} {{ c.display_name }}</option>
+      {% endfor %}
+    </select>
+    <p class="field__error" id="e-category-{{ k }}" role="alert">{{ errors.get("category_id", "") if k == kind else "" }}</p>
+    {% if k == "income" %}<p class="field__hint">Earn from somewhere else? <a href="{{ url_for('categories.new', kind='income') }}">Add an income source</a></p>{% endif %}
+  </div>
+  {% endfor %}
+
+  {# Live budget preview, filled in by txn-form.js while typing. #}
+  <div class="impact" data-impact hidden role="status" aria-live="polite"></div>
+
+  {{ field("txn_date", "Date", errors, v_date, type="date",
+           attrs='required data-rule="date"') }}
+  {{ field("description", "Description", errors, v_desc,
+           hint="e.g. Lunch at the canteen",
+           attrs='maxlength="100" required data-rule="description" autocomplete="off"') }}
+
+  <div class="form-actions">
+    <button class="btn {% if confirm_needed %}btn--danger{% else %}btn--primary{% endif %}" type="submit" data-submit>
+      {% if confirm_needed %}Yes, add it anyway{% elif txn %}Save changes{% else %}Add transaction{% endif %}
+    </button>
+    <a class="btn btn--ghost" href="{{ url_for('transactions.index') }}">Cancel</a>
+    {% if txn %}
+    <a class="btn btn--danger-outline form-actions__end" href="{{ url_for('transactions.delete', txn_id=txn.id) }}">{{ icon("trash", 18) }} Delete</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/txn-form.js', v=asset_version) }}"></script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{# Search results only: returned on its own for ?partial=1 (instant search). #}
+<section class="card card--flush search-results">
+  <div class="search-results__head">
+    <strong>{{ results|length }} result{{ "" if results|length == 1 else "s" }}</strong>
+    <span class="small muted num">{% if total_in %}+{{ total_in|rs }} in · {% endif %}−{{ total_out|rs }} out</span>
+  </div>
+  {% if results %}
+  <ul class="txn-list">{% for t in results[:300] %}{% include "partials/txn_row.html" %}{% endfor %}</ul>
+  {% if results|length > 300 %}<p class="small muted card__title--pad">Showing the first 300. Add a filter to narrow it down.</p>{% endif %}
+  {% else %}
+  <p class="muted empty">No transactions match. Try fewer filters.</p>
+  {% endif %}
+</section>

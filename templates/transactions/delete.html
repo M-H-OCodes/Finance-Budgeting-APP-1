@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Delete transaction{% endblock %}
+{% block content %}
+<section class="card form-narrow stack confirm">
+  <h1>Delete this transaction?</h1>
+  <ul class="txn-list">{% set t = txn %}{% include "partials/txn_row.html" %}</ul>
+  <p class="muted">This can't be undone. Your budget totals will update straight away.</p>
+  <form method="post" class="form-actions">
+    {{ csrf() }}
+    <button class="btn btn--danger" type="submit">Delete</button>
+    <a class="btn btn--ghost" href="{{ url_for('transactions.edit', txn_id=txn.id) }}">Keep it</a>
+  </form>
+</section>
+{% endblock %}

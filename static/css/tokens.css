@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Design tokens: every colour, size and spacing value in ONE place.
+   Changing a token here restyles the whole app. Dark mode just swaps the
+   token values, so no component needs its own dark-mode rules.
+   ========================================================================== */
+:root {
+  /* Brand: deep teal = calm, trustworthy, "money that grows". */
+  --accent: #0F766E;
+  --accent-hover: #115E59;
+  --accent-soft: #E6F4F1;
+  --on-accent: #FFFFFF;
+
+  /* Surfaces and text (contrast checked to WCAG AA, 4.5:1 or better). */
+  --bg: #F4F6F5;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAF9;
+  --border: #E2E8E5;
+  --text: #0F1A17;
+  --muted: #56645F;
+
+  /* Status colours: ALWAYS shown with an icon or words, never colour alone. */
+  --ok: #15803D;      --ok-soft: #DCFCE7;
+  --warning: #B45309; --warning-soft: #FEF3C7; --warning-bar: #D97706;
+  --danger: #B91C1C;  --danger-soft: #FEE2E2;
+  --info: #1D4ED8;    --info-soft: #DBEAFE;
+  --income: #047857;
+
+  /* 8px spacing grid. */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px;
+  --half: 4px;
+
+  /* Shape and depth. */
+  --radius-sm: 8px; --radius: 12px; --radius-lg: 16px; --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgb(15 26 23 / 0.06);
+  --shadow: 0 1px 3px rgb(15 26 23 / 0.08), 0 8px 24px rgb(15 26 23 / 0.06);
+
+  /* Type: system fonts look native on every device and need no download. */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs: 1rem; --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem; --fs-2xl: 2rem;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nav-h: 64px;
+  --sidebar-w: 248px;
+  color-scheme: light;
+}
+
+/* Dark theme: chosen explicitly, or automatically when the device is dark. */
+:root[data-theme="dark"] {
+  --accent: #2DD4BF; --accent-hover: #5EEAD4; --accent-soft: #10302C; --on-accent: #04211D;
+  --bg: #0B1211; --surface: #121C1A; --surface-2: #17231F; --border: #24332F;
+  --text: #E6EFEC; --muted: #9AACA6;
+  --ok: #4ADE80; --ok-soft: #0F2A1A;
+  --warning: #FBBF24; --warning-soft: #2E2208; --warning-bar: #F59E0B;
+  --danger: #F87171; --danger-soft: #2F1212;
+  --info: #93C5FD; --info-soft: #0F1F3A;
+  --income: #34D399;
+  --shadow-sm: none; --shadow: none;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --accent: #2DD4BF; --accent-hover: #5EEAD4; --accent-soft: #10302C; --on-accent: #04211D;
+    --bg: #0B1211; --surface: #121C1A; --surface-2: #17231F; --border: #24332F;
+    --text: #E6EFEC; --muted: #9AACA6;
+    --ok: #4ADE80; --ok-soft: #0F2A1A;
+    --warning: #FBBF24; --warning-soft: #2E2208; --warning-bar: #F59E0B;
+    --danger: #F87171; --danger-soft: #2F1212;
+    --info: #93C5FD; --info-soft: #0F1F3A;
+    --income: #34D399;
+    --shadow-sm: none; --shadow: none;
+    color-scheme: dark;
+  }
+}

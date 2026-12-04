@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('transactions.index') }}">{{ icon("left", 18) }} Transactions</a>
+  <h1>Search transactions</h1>
+</header>
+
+{# A normal GET form: works without JavaScript. search.js makes it instant. #}
+<form class="card stack search-form" method="get" action="{{ url_for('transactions.search') }}" data-search-form role="search">
+  <div class="field">
+    <label for="f-q">Keyword</label>
+    <div class="search-input">{{ icon("search", 20) }}
+      <input id="f-q" name="q" type="search" value="{{ args.get('q', '') }}" placeholder="e.g. petrol, biryani, books" autocomplete="off" maxlength="100">
+    </div>
+  </div>
+  <details class="filters" {% if args.get('from') or args.get('to') or args.get('min') or args.get('max') or selected %}open{% endif %}>
+    <summary>Filters</summary>
+    <div class="filters__grid">
+      <div class="field{% if errors.get('from') %} field--error{% endif %}"><label for="f-from">From</label><input id="f-from" name="from" type="date" value="{{ args.get('from', '') }}"><p class="field__error">{{ errors.get('from', '') }}</p></div>
+      <div class="field{% if errors.get('to') %} field--error{% endif %}"><label for="f-to">To</label><input id="f-to" name="to" type="date" value="{{ args.get('to', '') }}"><p class="field__error">{{ errors.get('to', '') }}</p></div>
+      <div class="field{% if errors.get('min') %} field--error{% endif %}"><label for="f-min">Min amount</label>
+        <div class="money-input"><span class="money-input__prefix" aria-hidden="true">Rs</span><input id="f-min" name="min" inputmode="decimal" value="{{ args.get('min', '') }}" data-rule="amount-optional"></div>
+        <p class="field__error">{{ errors.get('min', '') }}</p></div>
+      <div class="field{% if errors.get('max') %} field--error{% endif %}"><label for="f-max">Max amount</label>
+        <div class="money-input"><span class="money-input__prefix" aria-hidden="true">Rs</span><input id="f-max" name="max" inputmode="decimal" value="{{ args.get('max', '') }}" data-rule="amount-optional"></div>
+        <p class="field__error">{{ errors.get('max', '') }}</p></div>
+    </div>
+    <fieldset class="field">
+      <legend>Categories</legend>
+      <div class="chip-checks">
+        {% for c in categories %}
+        <label class="chip-check"><input type="checkbox" name="category" value="{{ c.id }}" {% if c.id in selected %}checked{% endif %}><span>{{ c.icon_char }} {{ c.display_name }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </details>
+  <div class="search-form__foot">
+    <label for="f-sort" class="small muted">Sort by</label>
+    <select id="f-sort" name="sort">
+      {% set sort = args.get('sort', 'date_desc') %}
+      {% for value, text in [("date_desc", "Newest first"), ("date_asc", "Oldest first"), ("amount_desc", "Largest amount"), ("amount_asc", "Smallest amount")] %}
+      <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn--primary" type="submit" data-search-submit>Search</button>
+    <a class="btn btn--ghost" href="{{ url_for('transactions.search') }}">Clear</a>
+  </div>
+</form>
+
+<div data-search-results aria-live="polite">{% include "transactions/_results.html" %}</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/search.js', v=asset_version) }}"></script>
+{% endblock %}

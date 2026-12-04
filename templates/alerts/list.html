@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <h1>Alerts</h1>
+  {% set endpoint = "alerts.index" %}{% include "partials/month_nav.html" %}
+</header>
+
+<section class="card card--row">
+  <div>
+    <p><strong>How alerts work</strong></p>
+    <p class="small muted">Kifaro checks every category with a limit. At <strong>25%</strong> and <strong>50%</strong> you get a quiet note here. At <strong>75%</strong> you get an amber warning and a notification. At <strong>100%</strong> a red alert stays on every page until you tap “Got it”, and Kifaro asks you to confirm any spending that goes over.</p>
+  </div>
+  <button class="btn btn--secondary btn--small" type="button" data-notify-enable>{{ icon("bell", 16) }} Notifications</button>
+</section>
+
+{% if alerts %}
+  <form method="post" action="{{ url_for('alerts.mark_all_read') }}" class="align-end">{{ csrf() }}
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <button class="btn btn--ghost btn--small" type="submit">Mark all as read</button>
+  </form>
+  <ul class="alert-list">
+    {% for a in alerts %}
+    <li class="alert-item alert-item--{{ a.level }}{% if not a.is_read %} alert-item--unread{% endif %}">
+      {{ icon({"critical": "critical", "warning": "warning"}.get(a.level, "info")) }}
+      <div class="alert-item__body">
+        <p><strong>{{ a.title() }}</strong>{% if not a.is_read %} <span class="badge badge--new">New</span>{% endif %}</p>
+        <p class="small muted">{{ a.message() }}</p>
+      </div>
+      {% if not a.is_read %}
+      <form method="post" action="{{ url_for('alerts.mark_read', alert_id=a.id) }}">{{ csrf() }}
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="btn btn--ghost btn--small" type="submit">{{ "Got it" if a.level == "critical" else "Mark read" }}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="card empty">
+    <div class="empty__icon">{{ icon("bell", 28) }}</div>
+    <p><strong>No alerts in {{ month.label }}</strong></p>
+    <p class="muted">You'll see one here when a category reaches 25% of its limit.</p>
+  </div>
+{% endif %}
+{% endblock %}

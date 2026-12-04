@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ "Edit" if rule else "New" }} recurring payment{% endblock %}
+{% block content %}
+{% if form %}
+  {% set v_desc, v_amount, v_day, v_cat = form.get("description", ""), form.get("amount", ""), form.get("day_of_month", ""), form.get("category_id", "") %}
+  {% set v_active = "is_active" in form %}
+{% elif rule %}
+  {% set v_desc, v_amount, v_day, v_cat, v_active = rule.description, rule.amount_paisa|money_input, rule.day_of_month|string, rule.category_id|string, rule.is_active %}
+{% else %}
+  {% set v_desc, v_amount, v_day, v_cat, v_active = "", "", "1", "", True %}
+{% endif %}
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('recurring.index') }}">{{ icon("left", 18) }} Recurring payments</a>
+  <h1>{{ "Edit recurring payment" if rule else "New recurring payment" }}</h1>
+</header>
+<form class="card form-narrow stack" method="post" novalidate data-validate>
+  {{ csrf() }}
+  {{ field("description", "Description", errors, v_desc, hint="e.g. Gym membership", attrs='maxlength="100" required data-rule="description"') }}
+  {{ money_field("amount", "Amount", errors, v_amount) }}
+  <div class="field{% if errors.get('category_id') %} field--error{% endif %}">
+    <label for="f-category_id">Category</label>
+    <select id="f-category_id" name="category_id" required>
+      <option value="">Choose…</option>
+      <optgroup label="Spending">{% for c in categories if c.kind == "expense" %}<option value="{{ c.id }}" {% if c.id|string == v_cat %}selected{% endif %}>{{ c.icon_char }} {{ c.name }}</option>{% endfor %}</optgroup>
+      <optgroup label="Income">{% for c in categories if c.kind == "income" %}<option value="{{ c.id }}" {% if c.id|string == v_cat %}selected{% endif %}>{{ c.icon_char }} {{ c.display_name }}</option>{% endfor %}</optgroup>
+    </select>
+    <p class="field__error" role="alert">{{ errors.get("category_id", "") }}</p>
+  </div>
+  {{ field("day_of_month", "Day of the month", errors, v_day, type="number",
+           hint="1–31. Day 31 becomes the last day in shorter months. If this month's day has already passed, it starts next month.",
+           attrs='min="1" max="31" inputmode="numeric" required') }}
+  {% if rule %}
+  <label class="choice"><input type="checkbox" name="is_active" value="1" {% if v_active %}checked{% endif %}><span>Active (untick to pause)</span></label>
+  {% endif %}
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">Save</button>
+    <a class="btn btn--ghost" href="{{ url_for('recurring.index') }}">Cancel</a>
+  </div>
+</form>
+{% if rule %}
+<form method="post" action="{{ url_for('recurring.delete', rule_id=rule.id) }}" class="form-narrow">{{ csrf() }}
+  <button class="btn btn--danger-outline" type="submit">{{ icon("trash", 18) }} Delete recurring payment</button>
+</form>
+{% endif %}
+{% endblock %}

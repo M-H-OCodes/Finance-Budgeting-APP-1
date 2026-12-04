@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}History{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <h1>History</h1>
+    <p class="muted">{{ table.months[0].label }} to {{ table.months[-1].label }}</p>
+  </div>
+  <nav class="month-nav" aria-label="Move the table">
+    <a class="icon-btn" href="{{ url_for('history.index', month=earlier) }}" aria-label="Earlier months">{{ icon("left") }}</a>
+    <span class="month-nav__label">6 months</span>
+    {% if later %}<a class="icon-btn" href="{{ url_for('history.index', month=later) }}" aria-label="Later months">{{ icon("right") }}</a>
+    {% else %}<span class="icon-btn icon-btn--disabled" aria-hidden="true">{{ icon("right") }}</span>{% endif %}
+  </nav>
+</header>
+
+<section class="card card--flush">
+  <div class="table-wrap">
+  <table class="data-table compare-table">
+    <caption class="visually-hidden">Spending per category, month by month</caption>
+    <thead>
+      <tr>
+        <th scope="col">Category</th>
+        {% for m in table.months %}
+        <th scope="col" class="num-col"><a href="{{ url_for('transactions.index', month=m.key) }}">{{ m.label[:3] }} {{ m.year % 100 }}</a></th>
+        {% endfor %}
+        <th scope="col" class="num-col">Change</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in table.rows %}
+      <tr>
+        <th scope="row"><span class="cat-dot cat-dot--sm" style="--cat: {{ row.colour }}" aria-hidden="true">{{ row.icon }}</span> {{ row.name }}</th>
+        {% for v in row.values %}<td class="num-col num {% if not v %}muted{% endif %}">{{ v|rs if v else "–" }}</td>{% endfor %}
+        <td class="num-col num">
+          {% if row.change is none %}<span class="muted">–</span>
+          {% elif row.change > 0 %}<span class="text-danger">▲ {{ "%.0f"|format(row.change) }}%</span>
+          {% else %}<span class="text-income">▼ {{ "%.0f"|format(-row.change) }}%</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="{{ table.months|length + 2 }}" class="muted">No spending in these months.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Total spent</th>{% for v in table.expense_totals %}<td class="num-col num">{{ v|rs }}</td>{% endfor %}<td></td></tr>
+      <tr><th scope="row">Income</th>{% for v in table.income_totals %}<td class="num-col num">{{ v|rs }}</td>{% endfor %}<td></td></tr>
+      <tr class="is-net"><th scope="row">Saved</th>{% for v in table.nets %}<td class="num-col num {% if v < 0 %}text-danger{% endif %}">{{ v|rs }}</td>{% endfor %}<td></td></tr>
+    </tfoot>
+  </table>
+  </div>
+  <p class="small muted card__title--pad table-note">▲ spent more / ▼ spent less in the latest month than the month before. Tap a month to see its transactions.</p>
+</section>
+
+<section class="card">
+  <h2 class="card__title">Browse any month</h2>
+  {% if months_with_data %}
+  <ul class="month-chips">
+    {% for m in months_with_data %}
+    <li><a class="chip" href="{{ url_for('transactions.index', month=m.key) }}">{{ m.label }}</a>
+        <a class="chip chip--ghost" href="{{ url_for('analysis.index', month=m.key) }}" aria-label="Charts for {{ m.label }}">{{ icon("chart", 16) }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Months appear here once you record transactions.</p>{% endif %}
+</section>
+{% endblock %}

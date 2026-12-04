@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <h1>Transactions</h1>
+  {% set endpoint = "transactions.index" %}{% include "partials/month_nav.html" %}
+</header>
+<div class="toolbar">
+  <a class="btn btn--secondary btn--small" href="{{ url_for('transactions.search') }}">{{ icon("search", 16) }} Search</a>
+  <a class="btn btn--secondary btn--small" href="{{ url_for('recurring.index') }}">{{ icon("repeat", 16) }} Recurring</a>
+  <a class="btn btn--ghost btn--small" href="{{ url_for('history.index') }}">{{ icon("calendar", 16) }} Compare months</a>
+</div>
+
+<section class="summary-strip" aria-label="{{ month.label }} totals">
+  <div><span class="muted small">Income</span><strong class="num text-income">+{{ totals.income|rs }}</strong></div>
+  <div><span class="muted small">Spent</span><strong class="num">−{{ totals.expense|rs }}</strong></div>
+  <div><span class="muted small">Net</span>
+    {% set net = totals.income - totals.expense %}
+    <strong class="num {% if net < 0 %}text-danger{% endif %}">{{ net|rs }}</strong></div>
+</section>
+
+{% if days %}
+  {% for day, items in days %}
+  <section class="card card--flush day-group">
+    <h2 class="day-group__head">{{ day.strftime("%A") }}, {{ day|dmy }}</h2>
+    <ul class="txn-list">{% for t in items %}{% include "partials/txn_row.html" %}{% endfor %}</ul>
+  </section>
+  {% endfor %}
+{% else %}
+  <div class="card empty">
+    <div class="empty__icon">{{ icon("list", 28) }}</div>
+    <p><strong>Nothing recorded in {{ month.label }}</strong></p>
+    <p class="muted">Every rupee you log makes your budget and forecast more accurate.</p>
+    <div class="row-gap">
+      <a class="btn btn--primary" href="{{ url_for('transactions.new') }}">Add expense</a>
+      <a class="btn btn--secondary" href="{{ url_for('transactions.new', kind='income') }}">Add income</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

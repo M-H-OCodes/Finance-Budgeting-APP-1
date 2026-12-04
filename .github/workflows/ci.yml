@@ -1,0 +1,35 @@
+# Runs on every push: proves the app installs, passes every test and
+# actually starts and serves its pages on a clean computer.
+name: Tests and live check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit and route tests with coverage
+        run: python -m pytest --cov=models --cov=repositories --cov=services --cov=routes --cov-report=term
+
+      - name: Accessibility (WCAG AA contrast)
+        run: python tools/check_contrast.py
+
+      - name: Start the real server and open every page
+        run: |
+          python seed_demo.py
+          python -m flask --app app run --port 5000 > server.log 2>&1 &
+          sleep 4
+          python tools/smoke_test.py http://127.0.0.1:5000 || (cat server.log; exit 1)

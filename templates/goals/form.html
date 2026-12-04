@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ "Edit" if goal else "Set" }} goal{% endblock %}
+{% block content %}
+{% if form %}
+  {% set v_name, v_target, v_saved, v_date = form.get("name", ""), form.get("target", ""), form.get("already_saved", ""), form.get("target_date", "") %}
+{% elif goal %}
+  {% set v_name, v_target, v_saved = goal.name, goal.target_paisa|money_input, goal.already_saved_paisa|money_input %}
+  {% set v_date = goal.target_date.isoformat() if goal.target_date else "" %}
+{% else %}
+  {% set v_name, v_target, v_saved, v_date = "Emergency fund", "", "", "" %}
+{% endif %}
+<header class="page-head">
+  {% if first %}<p class="eyebrow">Step 4 of 4</p>{% else %}<a class="back-link" href="{{ url_for('goals.index') }}">{{ icon("left", 18) }} Goal</a>{% endif %}
+  <h1>{{ "Edit your goal" if goal else "Set a savings goal" }}</h1>
+</header>
+<form class="card form-narrow stack" method="post" novalidate data-validate>
+  {{ csrf() }}
+  {{ field("name", "What are you saving for?", errors, v_name, attrs='maxlength="50" required data-rule="name"') }}
+  {{ money_field("target", "Goal amount", errors, v_target, hint="e.g. 200,000") }}
+  {{ money_field("already_saved", "Already saved (optional)", errors, v_saved, required=False) }}
+  {{ field("target_date", "Target date (optional)", errors, v_date, type="date",
+           hint="Leave empty for “as soon as possible”: Kifaro will estimate when you'll get there.") }}
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{{ "Save goal" if goal else "Set goal" }}</button>
+    <a class="btn btn--ghost" href="{{ url_for('dashboard.index') if first else url_for('goals.index') }}">{{ "Skip for now" if first else "Cancel" }}</a>
+  </div>
+</form>
+{% endblock %}

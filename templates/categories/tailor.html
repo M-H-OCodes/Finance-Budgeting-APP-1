@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Tailor your categories{% endblock %}
+{% block content %}
+<header class="page-head">
+  {% if first %}<p class="eyebrow">Step 2 of 4</p>{% endif %}
+  <h1>Tailor Kifaro to your spending</h1>
+  <p class="muted">A few quick questions. Your answers decide which costs Kifaro will ever suggest cutting when you're short of your savings goal.</p>
+</header>
+
+<form method="post" class="stack" novalidate data-validate>
+  {{ csrf() }}
+  <section class="card stack">
+    <h2 class="card__title">1. How flexible is each cost?</h2>
+    <ul class="legend-list small muted">
+      <li><span class="pill pill--fixed">Fixed</span> a set amount you must pay every month (hostel fee, gym membership, subscriptions). Never cut; Kifaro only alerts you if the price goes up.</li>
+      <li><span class="pill pill--essential">Essential</span> you need it, but could spend a little less.</li>
+      <li><span class="pill pill--flexible">Flexible</span> nice to have; the first place to cut.</li>
+    </ul>
+    <div class="tailor-list">
+      {% for c in expenses %}
+      {% set chosen = form.get("type_" ~ c.id, c.spending_type) %}
+      <fieldset class="tailor-row" data-tailor-row>
+        <legend><span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span> {{ c.name }}</legend>
+        <div class="segmented segmented--3">
+          {% for key in ("fixed", "essential", "flexible") %}
+          <label><input type="radio" name="type_{{ c.id }}" value="{{ key }}" {% if chosen == key %}checked{% endif %}><span>{{ key|capitalize }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="field tailor-row__floor{% if errors.get('floor_' ~ c.id) %} field--error{% endif %}" data-floor>
+          <label for="f-floor_{{ c.id }}" data-floor-label
+                 data-fixed="How much do you pay for it each month?"
+                 data-other="Least you could manage on per month">{{ "How much do you pay for it each month?" if chosen == "fixed" else "Least you could manage on per month" }}</label>
+          <div class="money-input">
+            <span class="money-input__prefix" aria-hidden="true">Rs</span>
+            <input id="f-floor_{{ c.id }}" name="floor_{{ c.id }}" inputmode="decimal" placeholder="0"
+                   data-rule="amount-optional" autocomplete="off"
+                   value="{{ form.get('floor_' ~ c.id) if form else (c.floor_paisa|money_input if c.floor_paisa else '') }}">
+          </div>
+          <p class="field__error" role="alert">{{ errors.get("floor_" ~ c.id, "") }}</p>
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+    <p class="small muted">Missing something you pay for? <a href="{{ url_for('categories.new') }}">Add your own category</a>.</p>
+  </section>
+
+  <section class="card stack">
+    <h2 class="card__title">2. Do you earn money besides your stipend?</h2>
+    <p class="muted">Tutoring, freelancing, a part-time job, gifts from family… Add each one as an income source so you can see where your money comes from.</p>
+    <ul class="cat-list">
+      {% for c in incomes %}
+      <li class="cat-row {% if c.parent_id %}cat-row--child{% endif %}">
+        <span class="cat-dot" style="--cat: {{ c.colour }}" aria-hidden="true">{{ c.icon_char }}</span>
+        <span>{{ c.display_name }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="btn btn--secondary" href="{{ url_for('categories.new', kind='income') }}">{{ icon("plus", 18) }} Add an income source</a>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{{ "Save and set my budget" if first else "Save answers" }}</button>
+    {% if first %}<a class="btn btn--ghost" href="{{ url_for('budgets.edit', first=1) }}">Skip for now</a>{% endif %}
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script type="module">
+  // Fixed costs ask for their usual amount (Kifaro alerts if it goes up);
+  // other costs ask for the least you could manage on (the cut floor).
+  document.querySelectorAll("[data-tailor-row]").forEach((row) => {
+    row.addEventListener("change", () => {
+      const fixed = row.querySelector('input[type="radio"]:checked')?.value === "fixed";
+      const label = row.querySelector("[data-floor-label]");
+      label.textContent = fixed ? label.dataset.fixed : label.dataset.other;
+    });
+  });
+</script>
+{% endblock %}

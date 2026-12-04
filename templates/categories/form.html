@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, money_field, csrf %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ "Edit" if category else "New" }} category{% endblock %}
+{% block content %}
+{% if form %}
+  {% set v_name, v_colour, v_icon = form.get("name", ""), form.get("colour", ""), form.get("icon", "") %}
+  {% set v_type, v_floor = form.get("spending_type", "flexible"), form.get("floor", "") %}
+{% elif category %}
+  {% set v_name, v_colour, v_icon = category.name, category.colour, category.icon %}
+  {% set v_type, v_floor = category.spending_type, (category.floor_paisa|money_input if category.floor_paisa else "") %}
+{% else %}
+  {% set v_name, v_colour, v_icon, v_type, v_floor = "", colours[0], ("briefcase" if kind == "income" else "star"), "flexible", "" %}
+{% endif %}
+
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('categories.index') }}">{{ icon("left", 18) }} Categories</a>
+  <h1>{% if category %}Edit {{ category.display_name }}{% elif kind == "income" %}New income source{% else %}New category{% endif %}</h1>
+  {% if kind == "income" and not category %}
+  <p class="muted">It will appear under <strong>Other income</strong>, e.g. “Other income › Tutoring”.</p>
+  {% endif %}
+</header>
+
+<form class="card form-narrow stack" method="post" novalidate data-validate>
+  {{ csrf() }}
+  {% if not category %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+
+  {{ field("name", "Name", errors, v_name, attrs='maxlength="30" required data-rule="name" autocomplete="off"') }}
+
+  {% if kind == "expense" %}
+  <fieldset class="field{% if errors.get('spending_type') %} field--error{% endif %}">
+    <legend>Can you cut this if you need to save?</legend>
+    <div class="choice-list">
+      {% for key, text in spending_types.items() %}
+      <label class="choice"><input type="radio" name="spending_type" value="{{ key }}" {% if v_type == key %}checked{% endif %}>
+        <span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="field__error" role="alert">{{ errors.get("spending_type", "") }}</p>
+  </fieldset>
+  {{ money_field("floor", "Usual monthly amount (fixed) or the least you could manage on (optional)",
+                 errors, v_floor, required=False,
+                 hint="Fixed costs: Kifaro alerts you if you pay more than this. Others: Kifaro never suggests cutting below it.") }}
+  {% endif %}
+
+  <fieldset class="field{% if errors.get('colour') %} field--error{% endif %}">
+    <legend>Colour</legend>
+    <div class="swatches">
+      {% for c in colours %}
+      <label class="swatch" style="--swatch: {{ c }}">
+        <input type="radio" name="colour" value="{{ c }}" {% if v_colour|upper == c %}checked{% endif %}>
+        <span><span class="visually-hidden">Colour {{ loop.index }}</span></span>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="field__error" role="alert">{{ errors.get("colour", "") }}</p>
+  </fieldset>
+
+  <fieldset class="field{% if errors.get('icon') %} field--error{% endif %}">
+    <legend>Icon</legend>
+    <div class="icon-grid">
+      {% for key, emoji in icon_choices.items() %}
+      <label class="icon-choice">
+        <input type="radio" name="icon" value="{{ key }}" {% if v_icon == key %}checked{% endif %}>
+        <span aria-hidden="true">{{ emoji }}</span><span class="visually-hidden">{{ key }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="field__error" role="alert">{{ errors.get("icon", "") }}</p>
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="btn btn--primary" type="submit">{{ "Save" if category else "Add category" }}</button>
+    <a class="btn btn--ghost" href="{{ url_for('categories.index') }}">Cancel</a>
+    {% if category %}
+    <a class="btn btn--danger-outline form-actions__end" href="{{ url_for('categories.delete', category_id=category.id) }}">{{ icon("trash", 18) }} Delete</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

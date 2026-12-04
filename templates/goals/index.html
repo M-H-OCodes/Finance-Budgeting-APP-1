@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/charts.html" import ring %}
+{% block title %}Savings goal{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <h1>Savings goal</h1>
+  {% if goal %}<a class="btn btn--secondary btn--small" href="{{ url_for('goals.edit') }}">{{ icon("edit", 16) }} Edit goal</a>{% endif %}
+</header>
+
+{% if not goal %}
+  <div class="card empty">
+    <div class="empty__icon">{{ icon("target", 28) }}</div>
+    <p><strong>No goal yet</strong></p>
+    <p class="muted">An emergency fund, a laptop, a trip home… Kifaro tracks how close you are and when you'll get there.</p>
+    <a class="btn btn--primary" href="{{ url_for('goals.edit') }}">Set a goal</a>
+  </div>
+{% else %}
+<section class="card goal-hero">
+  {{ ring(progress.percent, 168) }}
+  <div class="stack goal-hero__text">
+    <div>
+      <p class="eyebrow">{{ goal.name }}</p>
+      <p class="overall__value num">{{ progress.saved|rs }}</p>
+      <p class="muted">saved of <strong class="num">{{ goal.target_paisa|rs }}</strong></p>
+    </div>
+    {% if progress.achieved %}
+      <p class="banner banner--compact">{{ icon("ok", 18) }} Goal reached. Well done!</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="tiles">
+  <div class="tile">
+    <p class="tile__label">Still needed</p>
+    <p class="tile__value num">{{ progress.remaining|rs }}</p>
+  </div>
+  <div class="tile">
+    <p class="tile__label">{{ "Needed per month" if progress.required_per_month is not none else "Target date" }}</p>
+    {% if progress.required_per_month is not none %}
+      <p class="tile__value num">{{ progress.required_per_month|rs }}</p>
+      <p class="tile__sub">for {{ progress.months_left }} month{{ "" if progress.months_left == 1 else "s" }}, by {{ goal.target_date|dmy }}</p>
+    {% else %}
+      <p class="tile__value">ASAP</p>
+      <p class="tile__sub">no deadline</p>
+    {% endif %}
+  </div>
+  <div class="tile">
+    <p class="tile__label">Saving per month</p>
+    <p class="tile__value num">{{ progress.average_monthly|rs if progress.average_monthly is not none else "–" }}</p>
+    <p class="tile__sub">{{ "recent average" if progress.average_monthly is not none else "no history yet" }}</p>
+  </div>
+  <div class="tile {% if progress.on_track is false %}tile--warning{% endif %}">
+    <p class="tile__label">Projected finish</p>
+    <p class="tile__value">{{ progress.projected_completion.label if progress.projected_completion else "Not yet" }}</p>
+    <p class="tile__sub">{% if progress.on_track is true %}on track ✓{% elif progress.on_track is false %}behind target date{% elif not progress.projected_completion %}save something each month{% else %}at this rate{% endif %}</p>
+  </div>
+</section>
+
+<section class="card stack">
+  <h2 class="card__title">How this is worked out</h2>
+  <p class="small muted">Saved = the {{ goal.already_saved_paisa|rs }} you had at the start + what was left over (income − spending) in every finished month since {{ goal.start_date|dmy }}. This month counts when it ends; right now it is forecast to add {{ forecast.predicted_savings|rs }}.</p>
+  {% if plan.suggestions %}
+  <p><strong>Speed it up:</strong></p>
+  <ul class="tips">{% for s in plan.suggestions[:3] %}<li>{{ icon("sparkle", 18) }} <span>{{ s.message }}</span></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Previous / next month switcher. Expects `month`, `endpoint`, optional `has_next`. #}
+{% from "partials/icons.html" import icon %}
+<nav class="month-nav" aria-label="Choose month">
+  <a class="icon-btn" href="{{ url_for(endpoint, month=month.previous().key) }}" aria-label="Previous month: {{ month.previous().label }}">{{ icon("left") }}</a>
+  <span class="month-nav__label">{{ month.label }}</span>
+  {% if has_next is not defined or has_next %}
+  <a class="icon-btn" href="{{ url_for(endpoint, month=month.next().key) }}" aria-label="Next month: {{ month.next().label }}">{{ icon("right") }}</a>
+  {% else %}
+  <span class="icon-btn icon-btn--disabled" aria-hidden="true">{{ icon("right") }}</span>
+  {% endif %}
+</nav>

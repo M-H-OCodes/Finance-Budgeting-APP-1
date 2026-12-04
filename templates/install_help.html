@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Install Kifaro{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Install Kifaro</h1>
+  <p class="muted">Kifaro installs straight from your browser. No app store needed. It gets its own icon and opens in its own window.</p>
+</header>
+
+<section class="card card--row" data-install-card hidden>
+  <span>{{ icon("download") }} Your browser can install Kifaro in one tap.</span>
+  <button class="btn btn--primary btn--small" type="button" data-install>Install now</button>
+</section>
+<p class="card banner--compact" data-installed-note hidden>{{ icon("ok", 18) }} You're using the installed app. Nothing to do!</p>
+
+<div class="stack install-steps">
+  <details class="card" id="ios" data-platform="ios">
+    <summary><strong>iPhone and iPad</strong> <span class="muted">(Safari)</span></summary>
+    <ol>
+      <li>Open this site in <strong>Safari</strong>.</li>
+      <li>Tap the <strong>Share</strong> button {{ icon("share", 18) }} (bottom of the screen on iPhone, top on iPad).</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+      <li>If you see an <strong>Open as Web App</strong> switch, leave it on. Tap <strong>Add</strong>.</li>
+      <li>Open Kifaro from your home screen. To get alerts, go to <em>Account → Turn on notifications</em> inside the installed app (iPhone only allows notifications from installed web apps).</li>
+    </ol>
+  </details>
+
+  <details class="card" id="android" data-platform="android">
+    <summary><strong>Android</strong> <span class="muted">(Chrome, Edge, Samsung Internet)</span></summary>
+    <ol>
+      <li>Tap the <strong>Install app</strong> button at the top of Kifaro, or</li>
+      <li>open the browser menu <strong>⋮</strong> and tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li>
+      <li>Confirm. Kifaro appears in your app drawer.</li>
+    </ol>
+  </details>
+
+  <details class="card" id="desktop" data-platform="desktop">
+    <summary><strong>Windows, ChromeOS and Linux</strong> <span class="muted">(Chrome or Edge)</span></summary>
+    <ol>
+      <li>Click <strong>Install app</strong> in Kifaro's sidebar, or the install icon {{ icon("download", 18) }} at the right of the address bar.</li>
+      <li>Click <strong>Install</strong>. Kifaro opens in its own window and appears in your Start menu / launcher.</li>
+    </ol>
+  </details>
+
+  <details class="card" id="mac" data-platform="mac">
+    <summary><strong>Mac</strong> <span class="muted">(Safari, Chrome or Edge)</span></summary>
+    <ol>
+      <li><strong>Safari:</strong> choose <strong>File → Add to Dock</strong> (macOS Sonoma or newer).</li>
+      <li><strong>Chrome / Edge:</strong> click the install icon in the address bar, or Kifaro's <strong>Install app</strong> button.</li>
+    </ol>
+  </details>
+
+  <details class="card" id="firefox" data-platform="firefox">
+    <summary><strong>Firefox on a computer</strong></summary>
+    <p>Desktop Firefox can't install web apps. Open Kifaro in Chrome, Edge or Safari to install it. You can still use Kifaro in Firefox as a normal website.</p>
+  </details>
+</div>
+{% endblock %}

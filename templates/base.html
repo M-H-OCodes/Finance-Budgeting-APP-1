@@ -1,0 +1,147 @@
+{% from "partials/icons.html" import icon %}
+{% from "partials/forms.html" import csrf %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ current_user.theme if current_user else 'system' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Kifaro{% endblock %} · Kifaro</title>
+  <meta name="description" content="Kifaro: a simple budget and savings planner for students.">
+
+  {# PWA: manifest + theme colour (light and dark versions) #}
+  <link rel="manifest" href="{{ url_for('pwa.manifest') }}">
+  <meta name="theme-color" content="#0F766E" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1211" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" sizes="192x192">
+
+  {# iPhone/iPad: no manifest-based prompt, so these tags set the home-screen
+     icon, title and full-screen look after "Add to Home Screen". #}
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="Kifaro">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  {# Read by sync.js to send offline transactions safely (CSRF header). #}
+  {% if current_user %}<meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="kifaro-user" content="{{ current_user.username }}">{% endif %}
+
+  {% set v = asset_version %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v=v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css', v=v) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v=v) }}">
+  <script type="module" src="{{ url_for('static', filename='js/app.js', v=v) }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if current_user %}app{% else %}public{% endif %}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% if current_user %}
+  {# ---------- Sidebar (desktop) ---------- #}
+  <aside class="sidebar" aria-label="Main">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="32" height="32">
+      <span>Kifaro</span>
+    </a>
+    <a class="btn btn--primary btn--block sidebar__add" href="{{ url_for('transactions.new') }}">
+      {{ icon("plus", 18) }} Add transaction
+    </a>
+    {% set ep = request.endpoint or "" %}
+    <nav class="sidebar__nav">
+      <a href="{{ url_for('dashboard.index') }}" {% if ep.startswith('dashboard') %}aria-current="page"{% endif %}>{{ icon("home") }} Home</a>
+      <a href="{{ url_for('transactions.index') }}" {% if ep.startswith('transactions') %}aria-current="page"{% endif %}>{{ icon("list") }} Transactions</a>
+      <a href="{{ url_for('budgets.index') }}" {% if ep.startswith('budgets') %}aria-current="page"{% endif %}>{{ icon("wallet") }} Budget</a>
+      <a href="{{ url_for('analysis.index') }}" {% if ep.startswith('analysis') or ep.startswith('forecast') %}aria-current="page"{% endif %}>{{ icon("chart") }} Insights</a>
+      <a href="{{ url_for('goals.index') }}" {% if ep.startswith('goals') %}aria-current="page"{% endif %}>{{ icon("target") }} Goal</a>
+      <a href="{{ url_for('history.index') }}" {% if ep.startswith('history') %}aria-current="page"{% endif %}>{{ icon("calendar") }} History</a>
+      <a href="{{ url_for('categories.index') }}" {% if ep.startswith('categories') %}aria-current="page"{% endif %}>{{ icon("tag") }} Categories</a>
+      <a href="{{ url_for('alerts.index') }}" {% if ep.startswith('alerts') %}aria-current="page"{% endif %}>
+        {{ icon("bell") }} Alerts
+        {% if unread_alert_count %}<span class="count" aria-label="{{ unread_alert_count }} unread">{{ unread_alert_count }}</span>{% endif %}
+      </a>
+      <a href="{{ url_for('auth.account') }}" {% if ep == 'auth.account' %}aria-current="page"{% endif %}>{{ icon("user") }} Account</a>
+    </nav>
+    <div class="sidebar__footer">
+      <button class="btn btn--ghost btn--block" type="button" data-install hidden>{{ icon("download", 18) }} Install app</button>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}
+        <button class="btn btn--ghost btn--block" type="submit">{{ icon("logout", 18) }} Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  {# ---------- Top bar (mobile) ---------- #}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="28" height="28">
+      <span>Kifaro</span>
+    </a>
+    <div class="topbar__actions">
+      <button class="icon-btn" type="button" data-install hidden aria-label="Install app">{{ icon("download") }}</button>
+      <a class="icon-btn" href="{{ url_for('alerts.index') }}" aria-label="Alerts{% if unread_alert_count %}, {{ unread_alert_count }} unread{% endif %}">
+        {{ icon("bell") }}{% if unread_alert_count %}<span class="dot-count">{{ unread_alert_count }}</span>{% endif %}
+      </a>
+      <a class="icon-btn" href="{{ url_for('auth.account') }}" aria-label="Account">{{ icon("user") }}</a>
+    </div>
+  </header>
+{% endif %}
+
+<main id="main" class="main" tabindex="-1">
+  <div class="offline-banner" data-offline-banner hidden role="status">
+    {{ icon("info", 18) }} You're offline. New transactions are saved on this device and synced later.
+  </div>
+  <p class="pending-badge" data-pending hidden role="status"></p>
+
+  {# 100% alerts stay on EVERY page until the user acknowledges them. #}
+  {% for a in critical_alerts %}
+  <div class="banner banner--critical" role="alert">
+    {{ icon("critical") }}
+    <div class="banner__body"><strong>{{ a.title() }}</strong><span>{{ a.message() }}</span></div>
+    <form method="post" action="{{ url_for('alerts.mark_read', alert_id=a.id) }}">{{ csrf() }}
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <button class="btn btn--small btn--danger-outline" type="submit">Got it</button>
+    </form>
+  </div>
+  {% endfor %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="toasts" role="status" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="toast toast--{{ category }}" data-toast>
+      {{ icon({"success": "ok", "danger": "critical", "warning": "warning"}.get(category, "info"), 18) }}
+      <span>{{ message }}</span>
+      <button class="toast__close" type="button" aria-label="Dismiss" data-toast-close>×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% if undo_toast %}
+  {# E3: 10-second undo. The form posts to the server, which pops the stack. #}
+  <div class="toast toast--undo" data-undo-toast role="status">
+    {{ icon("trash", 18) }}
+    <span>Deleted “{{ undo_toast }}”.</span>
+    <form method="post" action="{{ url_for('transactions.undo') }}">{{ csrf() }}
+      <button class="btn btn--small btn--secondary" type="submit">Undo <span class="undo-timer" data-undo-timer>10</span></button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% if current_user %}
+  {# ---------- Bottom navigation (mobile) ---------- #}
+  {% set ep = request.endpoint or "" %}
+  <nav class="bottomnav" aria-label="Main">
+    <a href="{{ url_for('dashboard.index') }}" {% if ep.startswith('dashboard') %}aria-current="page"{% endif %}>{{ icon("home") }}<span>Home</span></a>
+    <a href="{{ url_for('transactions.index') }}" {% if ep in ('transactions.index', 'transactions.search') %}aria-current="page"{% endif %}>{{ icon("list") }}<span>Activity</span></a>
+    <a class="bottomnav__add" href="{{ url_for('transactions.new') }}" aria-label="Add transaction">{{ icon("plus", 26) }}</a>
+    <a href="{{ url_for('budgets.index') }}" {% if ep.startswith('budgets') %}aria-current="page"{% endif %}>{{ icon("wallet") }}<span>Budget</span></a>
+    <a href="{{ url_for('analysis.index') }}" {% if ep.startswith('analysis') or ep.startswith('forecast') %}aria-current="page"{% endif %}>{{ icon("chart") }}<span>Insights</span></a>
+  </nav>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

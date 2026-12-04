@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Recurring payments{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <div>
+    <h1>Recurring payments</h1>
+    <p class="muted">Kifaro records these automatically each month, so you never forget them.</p>
+  </div>
+  <a class="btn btn--primary" href="{{ url_for('recurring.new') }}">{{ icon("plus", 18) }} New</a>
+</header>
+{% if rules %}
+<section class="card card--flush">
+  <ul class="cat-list">
+    {% for r in rules %}
+    <li class="cat-row rule-row {% if not r.is_active %}is-paused{% endif %}">
+      <span class="rule-row__day" aria-label="Day {{ r.day_of_month }}">{{ r.day_of_month }}</span>
+      <span class="cat-row__text">
+        <span>{{ r.description }}</span>
+        <span class="small muted">{{ r.category_name }} · every month on day {{ r.day_of_month }}{% if not r.is_active %} · paused{% endif %}</span>
+      </span>
+      <strong class="num {% if r.category_kind == 'income' %}text-income{% endif %}">{{ r.amount_paisa|rs }}</strong>
+      <a class="icon-btn" href="{{ url_for('recurring.edit', rule_id=r.id) }}" aria-label="Edit {{ r.description }}">{{ icon("edit", 18) }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<div class="card empty">
+  <div class="empty__icon">{{ icon("repeat", 28) }}</div>
+  <p><strong>No recurring payments</strong></p>
+  <p class="muted">Add things like your hostel fee, gym membership or stipend, and Kifaro records them for you.</p>
+  <a class="btn btn--primary" href="{{ url_for('recurring.new') }}">Add one</a>
+</div>
+{% endif %}
+{% endblock %}

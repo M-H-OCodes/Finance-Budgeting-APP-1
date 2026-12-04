@@ -1,0 +1,7 @@
+# AI-use log (for acknowledgements)
+
+| Date | Milestone | What the AI (Claude) generated | What I decided / changed |
+|---|---|---|---|
+| 04/12/2026 | Planning | Criterion A review comments, Mermaid diagrams (structure chart, Gantt, ERD, UML), folder structure, technique list, language map, hosting comparison | *(fill in)* |
+| 04/12/2026 | M1–M3 | All code for M1–M3 (schema, models, repositories, BudgetCalculator, AlertEngine, routes, templates, CSS, JS, service worker, icons, 156 pytest tests), README, manual test plan, brand name "Kifaro" and colour scheme | Client decisions: calendar month; per-user stipend; Rs 5,000 monthly saving; Rs 200,000 emergency fund ASAP; Hostel Room Fee added; fixed/essential/flexible types; income sub-sources; alerts every 25% with escalation from 75%; iPhone first. *(add what you changed)* |
+| 04/12/2026 | M4–M8 | Fixed-cost alert rule; dashboard + 3 charts (bundled Chart.js); SpendingForecaster (linear vs weighted 7-day average, range, backtest); SuggestionEngine (greedy proportional cuts with floors); GoalTracker; RecurringGenerator; SearchService (merge sort); HistoryService + insights; UndoStack; CSV/JSON backup/restore with validation; printable report; offline IndexedDB queue + sync; 4-step onboarding; demo seed; contrast checker; code appendix exporter; 257 tests; test plan; video shot list; screenshots | Client: Gym and rent alert only when their cost goes up; teal colour accepted; deadline 10/01/2027; approved pytest-cov. *(add what you changed)* |

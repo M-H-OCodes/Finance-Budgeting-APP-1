@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% from "partials/icons.html" import icon, status_badge %}
+{% block title %}Budget{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <h1>Budget</h1>
+  {% set endpoint = "budgets.index" %}{% include "partials/month_nav.html" %}
+</header>
+
+{% if not budget %}
+  <section class="card empty">
+    <div class="empty__icon">{{ icon("wallet", 28) }}</div>
+    <p><strong>No budget for {{ month.label }}</strong></p>
+    <p class="muted">A budget is a spending limit for the month, split across your categories.</p>
+    <div class="row-gap">
+      <a class="btn btn--primary" href="{{ url_for('budgets.edit', month=month.key) }}">Create budget</a>
+      {% if previous %}
+      <form method="post" action="{{ url_for('budgets.copy_previous', month=month.key) }}">{{ csrf() }}
+        <button class="btn btn--secondary" type="submit">{{ icon("copy", 18) }} Copy {{ previous.month.label }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+{% else %}
+  <section class="card overall overall--{{ overall.status }}">
+    <div class="overall__main">
+      <p class="tile__label">Left to spend in {{ month.label }}</p>
+      <p class="overall__value num">{{ overall.remaining_paisa|rs }}</p>
+      <p class="muted num">{{ overall.spent_paisa|rs }} spent of {{ overall.total_limit_paisa|rs }}{% if days_left %} · {{ days_left }} day{{ "" if days_left == 1 else "s" }} left{% endif %}</p>
+    </div>
+    {% set width = 100 if overall.percent > 100 else overall.percent %}
+    <div class="progress progress--lg" role="progressbar" aria-label="Total budget used"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ width|round|int }}">
+      <span class="progress__bar" style="width: {{ width }}%"></span>
+      <span class="progress__tick" style="left: 75%" aria-hidden="true"></span>
+    </div>
+    <div class="overall__foot">
+      {{ status_badge(overall.status, overall.percent) }}
+      {% if budget.savings_target_paisa %}<span class="small muted">Savings target: {{ budget.savings_target_paisa|rs }}</span>{% endif %}
+      <a class="btn btn--secondary btn--small" href="{{ url_for('budgets.edit', month=month.key) }}">{{ icon("edit", 16) }} Edit budget</a>
+    </div>
+    {% if overall.unallocated_paisa < 0 %}
+    <p class="banner banner--warning banner--compact">{{ icon("warning", 18) }} Your category limits add up to {{ (-overall.unallocated_paisa)|rs }} more than your total budget.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">By category</h2>
+    {% if lines %}
+      <ul class="budget-lines">{% for line in lines %}{% include "partials/budget_line.html" %}{% endfor %}</ul>
+    {% else %}
+      <p class="muted">No category limits or spending yet.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

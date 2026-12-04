@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Forecast{% endblock %}
+{% block content %}
+<header class="page-head">
+  <a class="back-link" href="{{ url_for('analysis.index') }}">{{ icon("left", 18) }} Insights</a>
+  <h1>End-of-month forecast</h1>
+  <p class="muted">{{ month.label }} · day {{ snapshot.day }} of {{ snapshot.days_in_month }}</p>
+</header>
+
+<section class="card forecast-hero forecast-hero--{{ 'ok' if chosen.predicted_savings >= target else 'warning' }}">
+  <p class="tile__label">You're likely to save</p>
+  <p class="overall__value num">{{ chosen.predicted_savings|rs }}</p>
+  {% if chosen.enough_data %}
+  <p class="muted num">Likely range: {{ chosen.low_savings|rs }} to {{ chosen.high_savings|rs }}</p>
+  {% endif %}
+  <p class="small">Method used: <strong>{{ chosen.label }}</strong>
+    {% if errors %}(it was the most accurate on your last {{ months_tested }} month{{ "" if months_tested == 1 else "s" }}){% else %}(default until there is a past month to test against){% endif %}</p>
+  {% if chosen.note %}<p class="banner banner--compact banner--info">{{ icon("info", 18) }} {{ chosen.note }}</p>{% endif %}
+  <div class="forecast-hero__target">
+    {% if chosen.predicted_savings >= target %}
+      {{ icon("ok") }} <span>That meets your savings target of <strong>{{ target|rs }}</strong>.</span>
+    {% else %}
+      {{ icon("warning") }} <span><strong>{{ (target - chosen.predicted_savings)|rs }} short</strong> of your {{ target|rs }} target.</span>
+    {% endif %}
+  </div>
+</section>
+
+{% if plan.suggestions or plan.uncovered %}
+<section class="card stack">
+  <h2 class="card__title">How to reach your target</h2>
+  <p class="small muted">Kifaro only suggests cuts to flexible costs first, then essential ones, never below the minimum you set, and never to fixed costs.</p>
+  <ul class="tips">
+    {% for s in plan.suggestions %}<li>{{ icon("sparkle", 18) }} <span>{{ s.message }}</span></li>{% endfor %}
+  </ul>
+  {% if plan.uncovered %}
+  <p class="banner banner--warning banner--compact">{{ icon("warning", 18) }} Even with these cuts you'd still be {{ plan.uncovered|rs }} short this month. Consider a smaller target for this month, or set lower minimums in <a href="{{ url_for('categories.tailor') }}">Tailor</a>.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2 class="card__title">Both methods compared</h2>
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th scope="col">Method</th><th scope="col" class="num-col hide-sm">Predicted spending</th><th scope="col" class="num-col">Savings</th><th scope="col" class="num-col">Past error</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr {% if r.method == chosen.method %}class="is-chosen"{% endif %}>
+        <td>{{ r.label }}{% if r.method == chosen.method %} <span class="badge badge--new">used</span>{% endif %}</td>
+        <td class="num-col num hide-sm">{{ r.predicted_spend|rs }}</td>
+        <td class="num-col num">{{ r.predicted_savings|rs }}</td>
+        <td class="num-col num">{{ errors[r.method]|rs if r.method in errors else "–" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details class="explain">
+    <summary>How do these work?</summary>
+    <p><strong>Linear:</strong> your average daily spending so far × the days left. Simple, but a big payment early in the month (like rent) makes every future day look expensive.</p>
+    <p><strong>Weighted 7-day average:</strong> the last 7 days of everyday spending, with recent days counting more, × days left, plus payments Kifaro already knows are coming ({{ snapshot.known_upcoming|rs }} this month: unpaid fixed costs and recurring payments).</p>
+    <p><strong>Past error</strong> is how far each method was from the truth when tested on the middle of your previous months. Kifaro uses the one with the smaller error.</p>
+  </details>
+</section>
+{% endblock %}

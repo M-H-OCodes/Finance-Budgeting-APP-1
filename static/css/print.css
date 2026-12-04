@@ -1,0 +1,19 @@
+/* Printable monthly report (E4). Only applies when printing / saving as PDF. */
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.report { display: flex; flex-direction: column; gap: var(--s2); }
+.report__head { display: flex; flex-direction: column; gap: var(--s1); border-bottom: 2px solid var(--accent); padding-bottom: var(--s2); }
+.report__totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s2); }
+.report__totals div { display: flex; flex-direction: column; }
+.report h2 { font-size: var(--fs); margin-top: var(--s2); }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  :root { --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --border: #bbb; color-scheme: light; }
+  body.app { display: block; background: #fff; }
+  .sidebar, .topbar, .bottomnav, .toasts, .banner, .no-print, .skip-link, .offline-banner, .toast--undo { display: none !important; }
+  .main { padding: 0 !important; max-width: none; }
+  .report.card { border: 0; box-shadow: none; padding: 0; }
+  .data-table { font-size: 10pt; }
+  .data-table tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}

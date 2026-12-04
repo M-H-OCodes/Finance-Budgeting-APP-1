@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/charts.html" import doughnut, bars as bar_chart, burn as burn_chart %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<header class="page-head page-head--row">
+  <h1>Insights</h1>
+  {% set endpoint = "analysis.index" %}{% include "partials/month_nav.html" %}
+</header>
+
+<nav class="subnav" aria-label="Insights pages">
+  <a href="{{ url_for('analysis.index', month=month.key) }}" aria-current="page">{{ icon("chart", 18) }} Charts</a>
+  <a href="{{ url_for('forecast.index') }}">{{ icon("trend", 18) }} Forecast</a>
+  <a href="{{ url_for('history.index') }}">{{ icon("calendar", 18) }} Compare months</a>
+  <a href="{{ url_for('reports.monthly', month=month.key) }}">{{ icon("file", 18) }} Report</a>
+</nav>
+
+{% if not slices %}
+  <div class="card empty">
+    <div class="empty__icon">{{ icon("chart", 28) }}</div>
+    <p><strong>No spending in {{ month.label }}</strong></p>
+    <p class="muted">Charts appear as soon as you record an expense.</p>
+    <a class="btn btn--primary" href="{{ url_for('transactions.new') }}">Add expense</a>
+  </div>
+{% else %}
+<div class="grid-2">
+  <section class="card">
+    <h2 class="card__title">Where your money went</h2>
+    {{ doughnut(slices, total) }}
+  </section>
+  <section class="card">
+    <h2 class="card__title">Budget vs actual</h2>
+    {% if bars.labels %}{{ bar_chart(bars) }}
+    {% else %}<p class="muted">Set category limits in your <a href="{{ url_for('budgets.edit', month=month.key) }}">budget</a> to compare.</p>{% endif %}
+  </section>
+</div>
+<section class="card">
+  <h2 class="card__title">Spending so far vs even pace</h2>
+  <p class="small muted">{% if budget %}The dashed line spends your {{ budget.total_limit_paisa|rs }} budget evenly so it lasts to the last day. Above it = spending too fast.{% else %}Set a budget to see the even-pace line.{% endif %}</p>
+  {{ burn_chart(burn) }}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart-4.6.2.umd.min.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+{% endblock %}

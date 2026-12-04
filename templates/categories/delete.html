@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Delete category{% endblock %}
+{% block content %}
+<section class="card form-narrow stack confirm">
+  <h1>Delete “{{ category.display_name }}”?</h1>
+
+  {% if children %}
+    <p>This has {{ children }} income source{{ "" if children == 1 else "s" }} under it.
+       Delete {{ "that" if children == 1 else "those" }} first.</p>
+    <a class="btn btn--secondary" href="{{ url_for('categories.index') }}">Back to categories</a>
+  {% else %}
+    <form method="post" class="stack">
+      {{ csrf() }}
+      {% if used %}
+        <p><strong>{{ used }} transaction{{ "" if used == 1 else "s" }}</strong> use{{ "s" if used == 1 else "" }} this category.
+           Where should {{ "it" if used == 1 else "they" }} go?</p>
+        {% if targets %}
+        <div class="field{% if error %} field--error{% endif %}">
+          <label for="f-move">Move to</label>
+          <select id="f-move" name="move_to" required>
+            <option value="">Choose…</option>
+            {% for c in targets %}<option value="{{ c.id }}">{{ c.icon_char }} {{ c.display_name }}</option>{% endfor %}
+          </select>
+          <p class="field__error" role="alert">{{ error or "" }}</p>
+        </div>
+        {% else %}
+          <p class="text-danger">There's no other {{ category.kind }} category to move them to. Create one first.</p>
+        {% endif %}
+      {% else %}
+        <p class="muted">No transactions use it, so nothing else changes.</p>
+      {% endif %}
+      <div class="form-actions">
+        {% if not used or targets %}<button class="btn btn--danger" type="submit">Delete category</button>{% endif %}
+        <a class="btn btn--ghost" href="{{ url_for('categories.edit', category_id=category.id) }}">Keep it</a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

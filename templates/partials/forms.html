@@ -1,0 +1,33 @@
+{# Reusable form pieces so every input has a label, a hint and an error
+   message linked with aria-describedby (screen readers read them out). #}
+{% macro field(name, label, errors, value="", type="text", hint=None, attrs="") -%}
+<div class="field{% if errors.get(name) %} field--error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+         aria-describedby="{% if hint %}h-{{ name }} {% endif %}e-{{ name }}"
+         {% if errors.get(name) %}aria-invalid="true"{% endif %} {{ attrs|safe }}>
+  {% if hint %}<p class="field__hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
+  <p class="field__error" id="e-{{ name }}" role="alert">{{ errors.get(name, "") }}</p>
+</div>
+{%- endmacro %}
+
+{% macro money_field(name, label, errors, value="", hint=None, required=True, placeholder="0") -%}
+<div class="field{% if errors.get(name) %} field--error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}</label>
+  <div class="money-input">
+    <span class="money-input__prefix" aria-hidden="true">Rs</span>
+    <input id="f-{{ name }}" name="{{ name }}" type="text" inputmode="decimal"
+           autocomplete="off" value="{{ value }}" placeholder="{{ placeholder }}"
+           data-rule="amount{% if not required %}-optional{% endif %}"
+           aria-describedby="{% if hint %}h-{{ name }} {% endif %}e-{{ name }}"
+           {% if errors.get(name) %}aria-invalid="true"{% endif %}
+           {% if required %}required{% endif %}>
+  </div>
+  {% if hint %}<p class="field__hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
+  <p class="field__error" id="e-{{ name }}" role="alert">{{ errors.get(name, "") }}</p>
+</div>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

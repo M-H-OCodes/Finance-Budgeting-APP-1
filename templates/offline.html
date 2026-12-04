@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+{# Standalone on purpose: it contains no names or numbers, because the
+   service worker keeps a copy of it on the device. Categories for the form
+   come from the device's own IndexedDB copy (offline-page.js). #}
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Offline · Kifaro</title>
+  <meta name="theme-color" content="#0F766E">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <script type="module" src="/static/js/offline-page.js"></script>
+</head>
+<body class="public">
+  <main class="main" id="main">
+    <section class="auth">
+      <div class="auth__brand">
+        <img src="/static/icons/favicon.svg" alt="" width="56" height="56">
+        <h1>You're offline</h1>
+        <p class="muted">You can still note down spending. Kifaro saves it on this device and syncs it as soon as you're back online.</p>
+      </div>
+
+      <form class="card stack" data-offline-form novalidate>
+        <div class="segmented segmented--kind">
+          <label><input type="radio" name="kind" value="expense" checked><span>Expense</span></label>
+          <label><input type="radio" name="kind" value="income"><span>Income</span></label>
+        </div>
+        <div class="field"><label for="o-amount">Amount</label>
+          <div class="money-input"><span class="money-input__prefix" aria-hidden="true">Rs</span>
+            <input id="o-amount" name="amount" inputmode="decimal" data-rule="amount" required autocomplete="off"></div>
+          <p class="field__error" role="alert"></p></div>
+        <div class="field"><label for="o-category">Category</label><select id="o-category" name="category_id" required></select></div>
+        <div class="field"><label for="o-date">Date</label><input id="o-date" name="txn_date" type="date" data-rule="date" required>
+          <p class="field__error" role="alert"></p></div>
+        <div class="field"><label for="o-desc">Description</label><input id="o-desc" name="description" maxlength="100" data-rule="description" required autocomplete="off">
+          <p class="field__error" role="alert"></p></div>
+        <button class="btn btn--primary btn--block" type="submit">Save offline</button>
+      </form>
+      <p class="small muted" data-offline-note role="status"></p>
+
+      <section class="card stack" hidden>
+        <h2 class="card__title">Waiting to sync</h2>
+        <ul class="small" data-offline-list></ul>
+      </section>
+
+      <button class="btn btn--secondary btn--block" type="button" onclick="location.reload()">I'm back online: reload</button>
+    </section>
+  </main>
+</body>
+</html>

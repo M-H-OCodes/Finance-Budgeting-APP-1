@@ -1,0 +1,60 @@
+.........................................                                [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name                                        Stmts   Miss  Cover
+---------------------------------------------------------------
+models/__init__.py                             10      0   100%
+models/alert.py                                70      2    97%
+models/base.py                                  6      1    83%
+models/budget.py                               46      3    93%
+models/category.py                             77      1    99%
+models/money.py                                40      3    92%
+models/month.py                                55      2    96%
+models/recurring_rule.py                       67      6    91%
+models/savings_goal.py                         56      3    95%
+models/transaction.py                          82      2    98%
+models/user.py                                 60      4    93%
+repositories/__init__.py                        9      0   100%
+repositories/alert_repository.py               29      1    97%
+repositories/backup_repository.py              28      5    82%
+repositories/base_repository.py                29      0   100%
+repositories/budget_repository.py              24      0   100%
+repositories/category_repository.py            46      1    98%
+repositories/goal_repository.py                19      3    84%
+repositories/recurring_rule_repository.py      23      5    78%
+repositories/transaction_repository.py         58      0   100%
+repositories/user_repository.py                18      2    89%
+routes/__init__.py                              0      0   100%
+routes/alerts.py                               24      6    75%
+routes/analysis.py                             25      0   100%
+routes/api.py                                  83     13    84%
+routes/auth.py                                 88     19    78%
+routes/budgets.py                              68      3    96%
+routes/categories.py                           99     12    88%
+routes/context.py                              61      3    95%
+routes/dashboard.py                            40      0   100%
+routes/forecast.py                              9      0   100%
+routes/goals.py                                44      6    86%
+routes/helpers.py                              57      5    91%
+routes/history.py                              20      0   100%
+routes/pwa.py                                  23      1    96%
+routes/recurring.py                            65     20    69%
+routes/reports.py                              59      7    88%
+routes/transactions.py                        153      8    95%
+services/__init__.py                            0      0   100%
+services/alert_engine.py                       53      0   100%
+services/budget_calculator.py                  64      0   100%
+services/forecasting.py                       123      1    99%
+services/goal_tracker.py                       61      3    95%
+services/history_service.py                    63      1    98%
+services/recurring_generator.py                31      0   100%
+services/report_exporter.py                   146      9    94%
+services/search_service.py                     63      1    98%
+services/spending_analysis.py                  38      0   100%
+services/suggestion_engine.py                  88      1    99%
+services/undo_stack.py                         20      0   100%
+---------------------------------------------------------------
+TOTAL                                        2520    163    94%
+Coverage HTML written to dir /tmp/covhtml
+257 passed in 13.97s
