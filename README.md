@@ -2,6 +2,9 @@
 
 ![Tests and live check](https://github.com/M-H-OCodes/Finance-Budgeting-APP-1/actions/workflows/ci.yml/badge.svg)
 
+**Live app: https://mho12codes.pythonanywhere.com** (install it from your phone's browser;
+demo login `demo` / `demo1234`, or create your own account).
+
 An installable web app (PWA) that helps a student record spending, set a
 monthly budget, get warned before overspending, and reach a savings goal.
 Built with Python 3.12 + Flask + SQLite, with HTML, CSS and JavaScript.
