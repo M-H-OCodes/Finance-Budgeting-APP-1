@@ -18,6 +18,11 @@ def connect(path: str) -> sqlite3.Connection:
     SQLite switches foreign-key checking OFF by default, so it must be turned
     on for every new connection or the FOREIGN KEY rules would be ignored.
     """
+    folder = os.path.dirname(path)
+    if folder:
+        # A fresh download has no instance/ folder yet: create it, otherwise
+        # SQLite fails with "unable to open database file".
+        os.makedirs(folder, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -57,11 +62,7 @@ def init_app(app) -> None:
     """Hook the database into the Flask app and make sure the tables exist."""
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
-    db_path = app.config["DATABASE"]
-    folder = os.path.dirname(db_path)
-    if folder:
-        os.makedirs(folder, exist_ok=True)
-    conn = connect(db_path)
+    conn = connect(app.config["DATABASE"])
     try:
         init_schema(conn)
     finally:

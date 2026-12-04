@@ -166,3 +166,13 @@ def test_highest_alert_per_category(conn, user_id):
         repo.insert_if_new(Alert(user_id, cid, DEC.key, t, 1, 100))
     got = {(a.category_id, a.threshold) for a in repo.highest_per_category(user_id, DEC.key)}
     assert got == {(food, 75), (fun, 25)}
+
+
+def test_connect_creates_a_missing_folder(tmp_path):
+    """A fresh download has no instance/ folder (bug found by GitHub Actions)."""
+    import db
+    path = tmp_path / "does" / "not" / "exist" / "k.sqlite3"
+    conn = db.connect(str(path))
+    db.init_schema(conn)
+    conn.close()
+    assert path.exists()
