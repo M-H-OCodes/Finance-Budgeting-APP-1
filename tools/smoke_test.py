@@ -42,7 +42,11 @@ def main(base: str) -> int:
     token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
     data = urllib.parse.urlencode({"csrf_token": token, "username": "demo",
                                    "password": "demo1234"}).encode()
-    with opener.open(base + "/login", data=data, timeout=20) as r:
+    # Over HTTPS, Flask-WTF also checks that the form came from this site
+    # (the Referer header), as a real browser would show. Send it too.
+    request = urllib.request.Request(base + "/login", data=data,
+                                     headers={"Referer": base + "/login"})
+    with opener.open(request, timeout=20) as r:
         logged_in = "Hi demo" in r.read().decode("utf-8", "replace")
     print(f"{'OK  ' if logged_in else 'FAIL'} login as demo")
     failures += not logged_in
